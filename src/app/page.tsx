@@ -24,6 +24,15 @@ interface PlacedOrder {
 }
 
 export default function HomePage() {
+  // Owner invite / password-reset email link kabhi home page par
+  // aa jata hai — use dashboard par bhej do, link ke saath.
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash.includes("type=invite") || hash.includes("type=recovery")) {
+      window.location.replace(`/admin${hash}`);
+    }
+  }, []);
+
   const [products, setProducts] = useState<Product[]>([]);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [setupPending, setSetupPending] = useState(false);
