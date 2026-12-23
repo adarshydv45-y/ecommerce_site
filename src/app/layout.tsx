@@ -84,7 +84,7 @@ export default function RootLayout({
             </a>
           </div>
           <p className="footer-note">
-            Fixed Rate, Lowest Price — our goal is your trust, not profit. Visit once, and you will keep coming back. 🙏
+            Fixed Rate, Sabse Kam Daam — humara maksad munafa nahi, aapka bharosa hai. Ek baar aao, baar-baar aao. 🙏
           </p>
         </footer>
 
