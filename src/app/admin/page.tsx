@@ -33,6 +33,9 @@ export default function AdminPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [needsPassword, setNeedsPassword] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
   const [tab, setTab] = useState<"products" | "orders" | "settings">("products");
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -80,6 +83,12 @@ export default function AdminPage() {
       setChecking(false);
       return;
     }
+    // Invite / password-reset email link se aaye ho to pehle
+    // naya password banana hoga.
+    const hash = window.location.hash;
+    if (hash.includes("type=invite") || hash.includes("type=recovery")) {
+      setNeedsPassword(true);
+    }
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       if (!data.session) setChecking(false);
@@ -108,6 +117,48 @@ export default function AdminPage() {
         "Login nahi hua. Email aur password check karo. (Admin user Supabase Auth me bana hona chahiye.)"
       );
     }
+  }
+
+  async function saveNewPassword(e: React.FormEvent) {
+    e.preventDefault();
+    setLoginError("");
+    const supabase = browserClient();
+    if (!supabase) return;
+    const { error: err } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+    if (err) {
+      setLoginError(
+        "Password nahi bana. Link purana ho sakta hai — naya invite/reset link mangwao."
+      );
+      return;
+    }
+    window.history.replaceState(null, "", window.location.pathname);
+    setNeedsPassword(false);
+    setPasswordMessage("Password ban gaya ✓ Ab dashboard khul raha hai.");
+    loadAll();
+  }
+
+  async function forgotPassword() {
+    setLoginError("");
+    setPasswordMessage("");
+    if (!email.trim()) {
+      setLoginError("Pehle apna admin email upar daalo, phir ye dabao.");
+      return;
+    }
+    const supabase = browserClient();
+    if (!supabase) return;
+    const { error: err } = await supabase.auth.resetPasswordForEmail(
+      email.trim(),
+      { redirectTo: `${window.location.origin}/admin` }
+    );
+    if (err) {
+      setLoginError("Reset email nahi gaya. Thodi der me try karo.");
+      return;
+    }
+    setPasswordMessage(
+      "Password reset ka link tumhare email par bhej diya hai. Link khol kar naya password banao."
+    );
   }
 
   async function logout() {
@@ -266,6 +317,41 @@ export default function AdminPage() {
     );
   }
 
+  if (needsPassword && session) {
+    return (
+      <div className="wrap">
+        <div className="card">
+          <h1>🔑 Naya Password Banao</h1>
+          <p className="muted">
+            Tum email wale link se aaye ho. Dashboard ke liye apna naya
+            password banao — yehi password aage login me lagega. Kahin likh
+            kar rakh lena.
+          </p>
+          <form onSubmit={saveNewPassword}>
+            <div className="field">
+              <label htmlFor="new-password">Naya Password</label>
+              <input
+                id="new-password"
+                type="password"
+                required
+                minLength={8}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Kam se kam 8 akshar"
+              />
+            </div>
+            {loginError ? (
+              <div className="notice notice-error">{loginError}</div>
+            ) : null}
+            <button className="btn btn-primary btn-block" type="submit">
+              Password Banao Aur Dashboard Kholo
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   if (!session) {
     return (
       <div className="wrap">
@@ -301,10 +387,21 @@ export default function AdminPage() {
             {loginError ? (
               <div className="notice notice-error">{loginError}</div>
             ) : null}
+            {passwordMessage ? (
+              <div className="notice notice-info">{passwordMessage}</div>
+            ) : null}
             <button className="btn btn-primary btn-block" type="submit">
               Dashboard Kholo
             </button>
           </form>
+          <button
+            className="btn btn-light btn-block"
+            type="button"
+            onClick={forgotPassword}
+            style={{ marginTop: 10 }}
+          >
+            Password Bhool Gaye? Email Par Link Bhejo
+          </button>
         </div>
       </div>
     );
