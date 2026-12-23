@@ -114,7 +114,7 @@ export default function AdminPage() {
     });
     if (err) {
       setLoginError(
-        "Login nahi hua. Email aur password check karo. (Admin user Supabase Auth me bana hona chahiye.)"
+        "Login failed. Check your email and password."
       );
     }
   }
@@ -129,13 +129,13 @@ export default function AdminPage() {
     });
     if (err) {
       setLoginError(
-        "Password nahi bana. Link purana ho sakta hai — naya invite/reset link mangwao."
+        "Password could not be set. The link may be old — request a new reset link."
       );
       return;
     }
     window.history.replaceState(null, "", window.location.pathname);
     setNeedsPassword(false);
-    setPasswordMessage("Password ban gaya ✓ Ab dashboard khul raha hai.");
+    setPasswordMessage("Password set ✓ Opening your dashboard.");
     loadAll();
   }
 
@@ -143,7 +143,7 @@ export default function AdminPage() {
     setLoginError("");
     setPasswordMessage("");
     if (!email.trim()) {
-      setLoginError("Pehle apna admin email upar daalo, phir ye dabao.");
+      setLoginError("Enter your admin email above first, then tap this.");
       return;
     }
     const supabase = browserClient();
@@ -153,11 +153,11 @@ export default function AdminPage() {
       { redirectTo: `${window.location.origin}/admin` }
     );
     if (err) {
-      setLoginError("Reset email nahi gaya. Thodi der me try karo.");
+      setLoginError("Reset email could not be sent. Please try again after some time.");
       return;
     }
     setPasswordMessage(
-      "Password reset ka link tumhare email par bhej diya hai. Link khol kar naya password banao."
+      "A password reset link has been sent to your email. Open it to set a new password."
     );
   }
 
@@ -170,7 +170,7 @@ export default function AdminPage() {
 
   async function uploadPhoto(file: File) {
     setError("");
-    setMessage("Photo upload ho rahi hai…");
+    setMessage("Uploading photo…");
     const data = new FormData();
     data.append("file", file);
     const res = await fetch("/api/admin/upload", {
@@ -180,12 +180,12 @@ export default function AdminPage() {
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setError(json.error || "Photo upload nahi hui.");
+      setError(json.error || "Photo upload failed.");
       setMessage("");
       return;
     }
     setForm((f) => ({ ...f, image_url: json.url }));
-    setMessage("Photo upload ho gayi ✓ Ab product save karo.");
+    setMessage("Photo uploaded ✓ Now save the product.");
   }
 
   async function saveProduct(e: React.FormEvent) {
@@ -214,13 +214,13 @@ export default function AdminPage() {
       );
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(json.error || "Product save nahi hua.");
+        setError(json.error || "Product could not be saved.");
         return;
       }
       setMessage(
         form.id
-          ? "Product update ho gaya ✓ Website par naya MRP/price dikhega."
-          : "Product website par lag gaya ✓"
+          ? "Product updated ✓ The new MRP/price is live on the website."
+          : "Product is live on the website ✓"
       );
       setForm(emptyForm);
       loadAll();
@@ -251,11 +251,11 @@ export default function AdminPage() {
       headers: authHeaders(),
     });
     if (res.ok) {
-      setMessage("Product delete ho gaya.");
+      setMessage("Product deleted.");
       loadAll();
     } else {
       const json = await res.json().catch(() => ({}));
-      setError(json.error || "Delete nahi hua.");
+      setError(json.error || "Delete failed.");
     }
   }
 
@@ -268,13 +268,13 @@ export default function AdminPage() {
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setError(json.error || "Order update nahi hua.");
+      setError(json.error || "Order update failed.");
       return;
     }
     setOrders((prev) =>
       prev.map((o) => (o.id === order.id ? json.order : o))
     );
-    setMessage(`Order ${order.order_code} update ho gaya ✓`);
+    setMessage(`Order ${order.order_code} updated ✓`);
   }
 
   async function saveSettings(e: React.FormEvent) {
@@ -287,11 +287,11 @@ export default function AdminPage() {
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setError(json.error || "Settings save nahi hui.");
+      setError(json.error || "Settings could not be saved.");
       return;
     }
     setSettings(json.settings);
-    setMessage("Settings save ho gayi ✓");
+    setMessage("Settings saved ✓");
   }
 
   if (!configured) {
@@ -300,9 +300,7 @@ export default function AdminPage() {
         <div className="card">
           <h1>Owner Dashboard</h1>
           <div className="notice notice-info">
-            Shop setup pending hai — Supabase ki settings (env vars) abhi
-            website me nahi lagi hain. README me diye steps se Supabase aur
-            Vercel setup karo, phir yahan login hoga.
+            Shop setup is pending — Supabase settings are not configured yet. Complete the setup in the README, then log in here.
           </div>
         </div>
       </div>
@@ -312,7 +310,7 @@ export default function AdminPage() {
   if (checking) {
     return (
       <div className="wrap">
-        <div className="card">Dashboard load ho raha hai…</div>
+        <div className="card">Loading dashboard…</div>
       </div>
     );
   }
@@ -321,15 +319,13 @@ export default function AdminPage() {
     return (
       <div className="wrap">
         <div className="card">
-          <h1>🔑 Naya Password Banao</h1>
+          <h1>🔑 Set a New Password</h1>
           <p className="muted">
-            Tum email wale link se aaye ho. Dashboard ke liye apna naya
-            password banao — yehi password aage login me lagega. Kahin likh
-            kar rakh lena.
+            You came here from the email link. Set a new password for the dashboard — you will use it to log in. Please note it down somewhere safe.
           </p>
           <form onSubmit={saveNewPassword}>
             <div className="field">
-              <label htmlFor="new-password">Naya Password</label>
+              <label htmlFor="new-password">New Password</label>
               <input
                 id="new-password"
                 type="password"
@@ -337,14 +333,14 @@ export default function AdminPage() {
                 minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Kam se kam 8 akshar"
+                placeholder="At least 8 characters"
               />
             </div>
             {loginError ? (
               <div className="notice notice-error">{loginError}</div>
             ) : null}
             <button className="btn btn-primary btn-block" type="submit">
-              Password Banao Aur Dashboard Kholo
+              Set Password and Open Dashboard
             </button>
           </form>
         </div>
@@ -358,8 +354,7 @@ export default function AdminPage() {
         <div className="card">
           <h1>🔐 Owner Login</h1>
           <p className="muted">
-            Ye dashboard sirf {SHOP.name} ke owner ke liye hai. Customer ko
-            ye page kabhi nahi dikhta. Apna admin email aur password daalo.
+            This dashboard is only for the owner of {SHOP.name}. Customers never see this page. Enter your admin email and password.
           </p>
           <form onSubmit={login}>
             <div className="field">
@@ -381,7 +376,7 @@ export default function AdminPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Apna password"
+                placeholder="Your password"
               />
             </div>
             {loginError ? (
@@ -391,7 +386,7 @@ export default function AdminPage() {
               <div className="notice notice-info">{passwordMessage}</div>
             ) : null}
             <button className="btn btn-primary btn-block" type="submit">
-              Dashboard Kholo
+              Open Dashboard
             </button>
           </form>
           <button
@@ -400,7 +395,7 @@ export default function AdminPage() {
             onClick={forgotPassword}
             style={{ marginTop: 10 }}
           >
-            Password Bhool Gaye? Email Par Link Bhejo
+            Forgot Password? Email Me a Reset Link
           </button>
         </div>
       </div>
@@ -411,13 +406,12 @@ export default function AdminPage() {
     return (
       <div className="wrap">
         <div className="card">
-          <h1>⛔ Access Nahi Hai</h1>
+          <h1>⛔ No Access</h1>
           <p className="muted">
-            {session.user.email} se login hai, lekin ye email shop owner ka
-            nahi hai. Dashboard sirf owner email (ADMIN_EMAIL) se khulta hai.
+            You are logged in as {session.user.email}, but this is not the shop owner's email. The dashboard only opens for the owner email.
           </p>
           <button className="btn btn-light" onClick={logout}>
-            Logout Karo
+            Log Out
           </button>
         </div>
       </div>
@@ -444,12 +438,12 @@ export default function AdminPage() {
           <p className="muted" style={{ margin: "4px 0 0" }}>
             Login: {session.user.email} · Products: {products.length} ·
             Orders: {orders.length}
-            {newOrders > 0 ? ` · 🆕 ${newOrders} naye order` : ""}
+            {newOrders > 0 ? ` · 🆕 ${newOrders} new orders` : ""}
           </p>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <a className="btn btn-light" href="/" target="_blank" rel="noreferrer">
-            Website Dekho
+            View Website
           </a>
           <button className="btn btn-danger" onClick={logout}>
             Logout
@@ -468,7 +462,7 @@ export default function AdminPage() {
           className={`chip ${tab === "orders" ? "active" : ""}`}
           onClick={() => setTab("orders")}
         >
-          📦 Orders{newOrders > 0 ? ` (${newOrders} naye)` : ""}
+          📦 Orders{newOrders > 0 ? ` (${newOrders} new)` : ""}
         </button>
         <button
           className={`chip ${tab === "settings" ? "active" : ""}`}
@@ -484,10 +478,10 @@ export default function AdminPage() {
       {tab === "products" ? (
         <div className="admin-grid">
           <form className="admin-card" onSubmit={saveProduct}>
-            <h2>{form.id ? "Product Update Karo" : "Naya Product Lagao"}</h2>
+            <h2>{form.id ? "Update Product" : "Add New Product"}</h2>
 
             <div className="field">
-              <label htmlFor="photo">Product ki Photo</label>
+              <label htmlFor="photo">Product Photo</label>
               {form.image_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img className="preview-img" src={form.image_url} alt="Product photo" />
@@ -502,18 +496,18 @@ export default function AdminPage() {
                 }}
               />
               <small className="muted">
-                Mobile se photo chuno — seedha website par lag jayegi.
+                Choose a photo from your phone — it will go straight to the website.
               </small>
             </div>
 
             <div className="field">
-              <label htmlFor="pname">Product ka Naam *</label>
+              <label htmlFor="pname">Product Name *</label>
               <input
                 id="pname"
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Jaise: Laal Banarasi Silk Saree"
+                placeholder="e.g. Red Banarasi Silk Saree"
               />
             </div>
 
@@ -560,7 +554,7 @@ export default function AdminPage() {
             </div>
 
             <div className="field">
-              <label htmlFor="stock">Stock (kitne piece hain) *</label>
+              <label htmlFor="stock">Stock (number of pieces) *</label>
               <input
                 id="stock"
                 type="number"
@@ -572,7 +566,7 @@ export default function AdminPage() {
             </div>
 
             <div className="field">
-              <label htmlFor="desc">Details (kapda, rang, size wagera)</label>
+              <label htmlFor="desc">Details (fabric, colour, size, etc.)</label>
               <textarea
                 id="desc"
                 rows={3}
@@ -580,7 +574,7 @@ export default function AdminPage() {
                 onChange={(e) =>
                   setForm({ ...form, description: e.target.value })
                 }
-                placeholder="Jaise: Soft silk, blouse piece ke saath, 6.3 meter"
+                placeholder="e.g. Soft silk, with blouse piece, 6.3 metres"
               />
             </div>
 
@@ -590,15 +584,15 @@ export default function AdminPage() {
                 checked={form.active}
                 onChange={(e) => setForm({ ...form, active: e.target.checked })}
               />
-              Website par dikhao (band karne se product chhup jayega)
+              Show on website (uncheck to hide this product)
             </label>
 
             <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
               {busy
-                ? "Save ho raha hai…"
+                ? "Saving…"
                 : form.id
-                  ? "Update Save Karo"
-                  : "Product Website par Lagao"}
+                  ? "Save Update"
+                  : "Publish Product to Website"}
             </button>
             {form.id ? (
               <button
@@ -607,17 +601,16 @@ export default function AdminPage() {
                 style={{ marginTop: 9 }}
                 onClick={() => setForm(emptyForm)}
               >
-                Naya Product Form Kholo
+                Open New Product Form
               </button>
             ) : null}
           </form>
 
           <div className="admin-card">
-            <h2>Website ke Products ({products.length})</h2>
+            <h2>Website Products ({products.length})</h2>
             {products.length === 0 ? (
               <p className="muted">
-                Abhi koi product nahi hai. Baayein form se pehla product
-                photo ke saath lagao — turant website par dikhega.
+                No products yet. Add your first product with a photo using the form — it will appear on the website instantly.
               </p>
             ) : (
               products.map((p) => (
@@ -628,14 +621,14 @@ export default function AdminPage() {
                   ) : null}
                   <div className="grow">
                     <strong>{p.name}</strong>{" "}
-                    {!p.active ? <span className="hidden-tag">CHHUPA HUA</span> : null}
+                    {!p.active ? <span className="hidden-tag">HIDDEN</span> : null}
                     <div className="muted">
                       {p.category} · MRP {rupees(Number(p.mrp))} · Fixed{" "}
                       {rupees(Number(p.price))} · Stock {p.stock}
                     </div>
                     <div className="mini-actions">
                       <button className="btn btn-gold" onClick={() => editProduct(p)}>
-                        ✏️ Photo/MRP/Price Badlo
+                        ✏️ Edit Photo/MRP/Price
                       </button>
                       <button className="btn btn-danger" onClick={() => deleteProduct(p)}>
                         Delete
@@ -653,7 +646,7 @@ export default function AdminPage() {
         <div className="admin-card">
           <h2>Orders ({orders.length})</h2>
           {orders.length === 0 ? (
-            <p className="muted">Abhi koi order nahi aaya hai.</p>
+            <p className="muted">No orders yet.</p>
           ) : (
             orders.map((o) => (
               <OrderEditor key={o.id} order={o} onSave={updateOrder} />
@@ -686,7 +679,7 @@ export default function AdminPage() {
           </div>
           <div className="field">
             <label htmlFor="freeabove">
-              Itne ₹ ya zyada ke order par Delivery FREE
+              Free delivery on orders of this amount (₹) or more
             </label>
             <input
               id="freeabove"
@@ -702,7 +695,7 @@ export default function AdminPage() {
             />
           </div>
           <div className="field">
-            <label htmlFor="announce">Website ke upar wali patti ka message</label>
+            <label htmlFor="announce">Announcement bar message on the website</label>
             <input
               id="announce"
               value={settings.announcement}
@@ -712,7 +705,7 @@ export default function AdminPage() {
             />
           </div>
           <button className="btn btn-primary btn-block" type="submit">
-            Settings Save Karo
+            Save Settings
           </button>
         </form>
       ) : null}
@@ -740,16 +733,16 @@ function OrderEditor({
       <p className="muted" style={{ margin: "4px 0" }}>
         {order.customer_name} · 📞{" "}
         <a href={`tel:+91${order.mobile}`}>{order.mobile}</a> ·{" "}
-        {new Date(order.created_at).toLocaleString("hi-IN")}
+        {new Date(order.created_at).toLocaleString("en-IN")}
         <br />
         {order.delivery_type === "delivery"
           ? `🚚 Delivery: ${order.address} — ${order.pincode}`
-          : "🏪 Dukaan se pickup"}
+          : "🏪 Shop pickup"}
         <br />
         Payment:{" "}
         {order.payment_method === "upi"
-          ? `UPI ${order.payment_verified ? "✓ mil gaya" : "(check karna hai)"}${
-              order.upi_txn_id ? ` · Txn ID: ${order.upi_txn_id}` : " · Txn ID abhi nahi aaya"
+          ? `UPI ${order.payment_verified ? "✓ received" : "(needs checking)"}${
+              order.upi_txn_id ? ` · Txn ID: ${order.upi_txn_id}` : " · Txn ID not received yet"
             }`
           : "Cash on Delivery"}
       </p>
@@ -763,7 +756,7 @@ function OrderEditor({
         </div>
       ))}
       <div className="summary-row total">
-        <span>Kul (delivery {rupees(Number(order.delivery_charge))} samet)</span>
+        <span>Total (including delivery {rupees(Number(order.delivery_charge))})</span>
         <span>{rupees(Number(order.total))}</span>
       </div>
 
@@ -783,7 +776,7 @@ function OrderEditor({
           <input
             value={courier}
             onChange={(e) => setCourier(e.target.value)}
-            placeholder="Jaise Delhivery / DTDC / India Post"
+            placeholder="e.g. Delhivery / DTDC / India Post"
           />
         </div>
       </div>
@@ -792,7 +785,7 @@ function OrderEditor({
         <input
           value={tracking}
           onChange={(e) => setTracking(e.target.value)}
-          placeholder="Courier wali tracking ID"
+          placeholder="Courier tracking ID"
         />
       </div>
 
@@ -807,7 +800,7 @@ function OrderEditor({
             })
           }
         >
-          Order Update Karo
+          Update Order
         </button>
         {order.payment_method === "upi" ? (
           <button
@@ -818,18 +811,18 @@ function OrderEditor({
           >
             {order.payment_verified
               ? "Payment Verified ✓ (undo)"
-              : "UPI Payment Mil Gaya ✓"}
+              : "UPI Payment Received ✓"}
           </button>
         ) : null}
         <a
           className="btn btn-whatsapp"
           href={`https://wa.me/91${order.mobile}?text=${encodeURIComponent(
-            `Namaste ${order.customer_name} ji, Adarsh Saree Ghar se. Aapke order ${order.order_code} ki sthiti: ${status}. Dhanyavaad!`
+            `Hello ${order.customer_name}, from Adarsh Saree Ghar. The status of your order ${order.order_code} is: ${status}. Thank you!`
           )}`}
           target="_blank"
           rel="noreferrer"
         >
-          Customer ko WhatsApp Karo
+          WhatsApp the Customer
         </a>
       </div>
     </div>
