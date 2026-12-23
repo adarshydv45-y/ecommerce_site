@@ -1,6 +1,6 @@
 export const SHOP = {
   name: "Adarsh Saree Ghar",
-  tagline: "Fixed Rate, Lowest Price",
+  tagline: "Fixed Rate, Sabse Kam Daam",
   owner: "Mr. Parmod Yadav",
   address: "Atraith Bazar, Azamgarh, Uttar Pradesh 276142",
   mobile: "9839856832",

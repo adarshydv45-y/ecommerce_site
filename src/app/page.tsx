@@ -195,7 +195,7 @@ export default function HomePage() {
         <div className="announcement">
           {settings.announcement ===
           "Fixed Rate, Sabse Kam Daam — har product par ek hi daam, koi bargaining nahi!"
-            ? "Fixed Rate, Lowest Price — one price for every product, no bargaining!"
+            ? "Fixed Rate, Sabse Kam Daam — one price for every product, no bargaining!"
             : settings.announcement}
         </div>
       ) : null}
