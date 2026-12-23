@@ -35,6 +35,7 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState("");
   const [needsPassword, setNeedsPassword] = useState(false);
   const [newPassword, setNewPassword] = useState("");
+  const [changePasswordValue, setChangePasswordValue] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
   const [tab, setTab] = useState<"products" | "orders" | "settings">("products");
 
@@ -137,6 +138,23 @@ export default function AdminPage() {
     setNeedsPassword(false);
     setPasswordMessage("Password set ✓ Opening your dashboard.");
     loadAll();
+  }
+
+  async function changePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setMessage("");
+    const supabase = browserClient();
+    if (!supabase) return;
+    const { error: err } = await supabase.auth.updateUser({
+      password: changePasswordValue,
+    });
+    if (err) {
+      setError("Password could not be changed. Please try again.");
+      return;
+    }
+    setChangePasswordValue("");
+    setMessage("Password changed ✓ Use the new password next time you log in.");
   }
 
   async function forgotPassword() {
@@ -706,6 +724,31 @@ export default function AdminPage() {
           </div>
           <button className="btn btn-primary btn-block" type="submit">
             Save Settings
+          </button>
+        </form>
+      ) : null}
+
+      {tab === "settings" ? (
+        <form
+          className="admin-card"
+          style={{ maxWidth: 560, marginTop: 16 }}
+          onSubmit={changePassword}
+        >
+          <h2>Change Dashboard Password</h2>
+          <div className="field">
+            <label htmlFor="change-password">New Password</label>
+            <input
+              id="change-password"
+              type="password"
+              required
+              minLength={8}
+              value={changePasswordValue}
+              onChange={(e) => setChangePasswordValue(e.target.value)}
+              placeholder="At least 8 characters"
+            />
+          </div>
+          <button className="btn btn-primary btn-block" type="submit">
+            Change Password
           </button>
         </form>
       ) : null}
