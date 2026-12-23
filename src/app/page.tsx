@@ -72,10 +72,10 @@ export default function HomePage() {
       setProducts(data.products ?? []);
       if (data.settings) setSettings(data.settings);
       if (!res.ok && !data.setupPending) {
-        setLoadError(data.error || "Products load nahi hue.");
+        setLoadError(data.error || "Products could not be loaded.");
       }
     } catch {
-      setLoadError("Internet connection check karke dobara try karo.");
+      setLoadError("Please check your internet connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -144,7 +144,7 @@ export default function HomePage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setOrderError(data.error || "Order nahi ho paya. Dobara try karo.");
+        setOrderError(data.error || "Your order could not be placed. Please try again.");
         return;
       }
       setPlaced(data as PlacedOrder);
@@ -161,7 +161,7 @@ export default function HomePage() {
       }
       load();
     } catch {
-      setOrderError("Internet connection check karke dobara try karo.");
+      setOrderError("Please check your internet connection and try again.");
     } finally {
       setPlacing(false);
     }
@@ -182,31 +182,33 @@ export default function HomePage() {
       });
       const data = await res.json();
       setTxnMessage(
-        res.ok ? data.message : data.error || "Transaction ID save nahi hua."
+        res.ok ? data.message : data.error || "Transaction ID could not be saved."
       );
     } catch {
-      setTxnMessage("Internet connection check karke dobara try karo.");
+      setTxnMessage("Please check your internet connection and try again.");
     }
   }
 
   return (
     <>
       {settings?.announcement ? (
-        <div className="announcement">{settings.announcement}</div>
+        <div className="announcement">
+          {settings.announcement ===
+          "Fixed Rate, Sabse Kam Daam — har product par ek hi daam, koi bargaining nahi!"
+            ? "Fixed Rate, Lowest Price — one price for every product, no bargaining!"
+            : settings.announcement}
+        </div>
       ) : null}
 
       <section className="hero">
         <h1>{SHOP.name}</h1>
         <p className="tagline">{SHOP.tagline}</p>
         <p>
-          Ladies ke liye saree, wedding saree, lehenga, burkha aur ladies
-          wear — har product par ek hi fixed daam, aas-paas ki dukaanon se
-          kam. Humara maksad zyada munafa nahi, aapka bharosa aur lamba
-          rishta hai.
+          Sarees, wedding sarees, lehengas, burkhas and ladies wear — every product at one fixed price, lower than nearby shops. Our goal is not high profit, but your trust and a long-term relationship.
         </p>
         <div className="hero-actions">
           <a className="btn btn-primary" href="#collection">
-            Collection Dekho
+            View Collection
           </a>
           <a
             className="btn btn-whatsapp"
@@ -214,7 +216,7 @@ export default function HomePage() {
             target="_blank"
             rel="noreferrer"
           >
-            WhatsApp par Poochho
+            Ask on WhatsApp
           </a>
           <a className="btn btn-light" href={SHOP.mapsUrl} target="_blank" rel="noreferrer">
             📍 {SHOP.address}
@@ -225,27 +227,26 @@ export default function HomePage() {
       <div className="trust-row">
         <div className="trust-card">
           <strong>Fixed Rate</strong>
-          <span>Jo daam likha hai, wahi lagega. Bargaining ki tension khatm.</span>
+          <span>The price you see is the price you pay. No bargaining, no tension.</span>
         </div>
         <div className="trust-card">
-          <strong>Sabse Kam Daam</strong>
-          <span>Customer jodna pehla maksad hai, munafa baad me.</span>
+          <strong>Lowest Price</strong>
+          <span>Winning customers comes first, profit comes later.</span>
         </div>
         <div className="trust-card">
-          <strong>UPI ya COD</strong>
-          <span>UPI se online payment, ya samaan milne par cash.</span>
+          <strong>UPI or COD</strong>
+          <span>Pay online with UPI, or pay cash when your order arrives.</span>
         </div>
         <div className="trust-card">
-          <strong>Delivery ya Pickup</strong>
-          <span>Courier se ghar tak, ya dukaan se khud le jao.</span>
+          <strong>Delivery or Pickup</strong>
+          <span>Courier delivery to your home, or pick up from the shop.</span>
         </div>
       </div>
 
       <section className="wrap" id="collection">
-        <h2 className="section-title">Hamara Collection</h2>
+        <h2 className="section-title">Our Collection</h2>
         <p className="section-sub">
-          Category chuno ya naam se search karo. MRP ke saath hamara fixed
-          daam saaf dikh raha hai.
+          Choose a category or search by name. MRP and our fixed price are shown clearly.
         </p>
 
         <div className="category-row">
@@ -255,7 +256,7 @@ export default function HomePage() {
               className={`chip ${category === c ? "active" : ""}`}
               onClick={() => setCategory(c)}
             >
-              {c === "All" ? "Sab Kuch" : c}
+              {c === "All" ? "All" : c}
             </button>
           ))}
         </div>
@@ -263,7 +264,7 @@ export default function HomePage() {
         <div className="search-box">
           <input
             type="search"
-            placeholder="🔍 Product search karo… jaise laal saree"
+            placeholder="🔍 Search products… e.g. red saree"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Product search"
@@ -272,24 +273,23 @@ export default function HomePage() {
 
         {setupPending ? (
           <div className="empty-state">
-            <strong>Online dukaan ka setup chal raha hai</strong>
-            Products jald hi yahan dikhenge. Tab tak order ya jaankari ke
-            liye call/WhatsApp karo: {SHOP.mobile}
+            <strong>Our online shop is being set up</strong>
+            Products will appear here soon. Until then, call or WhatsApp us to order: {SHOP.mobile}
           </div>
         ) : loading ? (
-          <div className="empty-state">Collection load ho raha hai…</div>
+          <div className="empty-state">Loading collection…</div>
         ) : loadError ? (
           <div className="notice notice-error">{loadError}</div>
         ) : products.length === 0 ? (
           <div className="empty-state">
             <strong>
               {search || category !== "All"
-                ? "Is search me kuch nahi mila"
-                : "Products jald aa rahe hain"}
+                ? "Nothing found for this search"
+                : "Products coming soon"}
             </strong>
             {search || category !== "All"
-              ? "Doosra naam ya category try karo, ya WhatsApp par poochh lo — dukaan par aur bhi collection hai."
-              : "Dukaan ka naya collection yahan lagaya ja raha hai. Tab tak call/WhatsApp par order karo: " +
+              ? "Try another name or category, or ask us on WhatsApp — we have more collection at the shop."
+              : "Our new collection is being added here. Until then, order by call or WhatsApp: " +
                 SHOP.mobile}
           </div>
         ) : (
@@ -308,7 +308,7 @@ export default function HomePage() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={p.image_url} alt={p.name} loading="lazy" />
                     ) : (
-                      <div className="no-photo">Photo jald aayegi</div>
+                      <div className="no-photo">Photo coming soon</div>
                     )}
                     {discount > 0 ? (
                       <span className="discount-badge">{discount}% OFF</span>
@@ -331,7 +331,7 @@ export default function HomePage() {
                     </div>
                     {p.stock > 0 ? (
                       <span className="stock-note">
-                        Stock me hai{p.stock <= 3 ? ` — sirf ${p.stock} bache hain!` : ""}
+                        In stock{p.stock <= 3 ? ` — only ${p.stock} left!` : ""}
                       </span>
                     ) : (
                       <span className="stock-note stock-out">Out of Stock</span>
@@ -341,7 +341,7 @@ export default function HomePage() {
                       disabled={p.stock <= 0}
                       onClick={() => addToCart(p)}
                     >
-                      {p.stock > 0 ? "Cart me Daalo" : "Stock Khatm"}
+                      {p.stock > 0 ? "Add to Cart" : "Out of Stock"}
                     </button>
                   </div>
                 </article>
@@ -359,7 +359,7 @@ export default function HomePage() {
             setDrawerOpen(true);
           }}
         >
-          🛒 Cart Dekho ({cartCount}) — {rupees(subtotal)}
+          🛒 View Cart ({cartCount}) — {rupees(subtotal)}
         </button>
       ) : null}
 
@@ -369,35 +369,33 @@ export default function HomePage() {
             className="drawer-backdrop"
             onClick={() => setDrawerOpen(false)}
           />
-          <aside className="drawer" aria-label="Cart aur checkout">
+          <aside className="drawer" aria-label="Cart and checkout">
             <button
               className="drawer-close"
               onClick={() => setDrawerOpen(false)}
-              aria-label="Band karo"
+              aria-label="Close"
             >
               ✕
             </button>
 
             {step === "done" && placed ? (
               <div className="success-box">
-                <h2>🎉 Order Mil Gaya!</h2>
+                <h2>🎉 Order Received!</h2>
                 <p className="muted">
-                  Apna order code sambhal kar rakho. Isi code aur mobile
-                  number se order check hoga.
+                  Please save your order code. You can check your order with this code and your mobile number.
                 </p>
                 <div className="order-code">{placed.orderCode}</div>
                 <p>
-                  Kul rakam: <strong>{rupees(placed.total)}</strong>
+                  Total amount: <strong>{rupees(placed.total)}</strong>
                   {placed.deliveryCharge > 0
-                    ? ` (delivery ${rupees(placed.deliveryCharge)} samet)`
+                    ? ` (including delivery ${rupees(placed.deliveryCharge)})`
                     : " (delivery free / pickup)"}
                 </p>
 
                 {placed.paymentMethod === "upi" && placed.upiLink ? (
                   <>
                     <p className="muted">
-                      Neeche QR scan karo ya button dabakar UPI app se payment
-                      karo. Payment <strong>{SHOP.name}</strong> ko jayega.
+                      Scan the QR code below or tap the button to pay with your UPI app. Payment goes to <strong>{SHOP.name}</strong> ko jayega.
                     </p>
                     {qrDataUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -408,21 +406,21 @@ export default function HomePage() {
                       />
                     ) : null}
                     <a className="btn btn-gold btn-block" href={placed.upiLink}>
-                      UPI App se {rupees(placed.total)} Pay Karo
+                      Pay {rupees(placed.total)} with UPI App
                     </a>
                     <div className="field" style={{ marginTop: 18, textAlign: "left" }}>
                       <label htmlFor="txn">
-                        Payment ke baad UPI Transaction ID likho
+                        Enter your UPI Transaction ID after payment
                       </label>
                       <input
                         id="txn"
                         value={txnId}
                         onChange={(e) => setTxnId(e.target.value)}
-                        placeholder="Jaise 412345678901"
+                        placeholder="e.g. 412345678901"
                       />
                     </div>
                     <button className="btn btn-primary btn-block" onClick={submitTxn}>
-                      Transaction ID Bhejo
+                      Submit Transaction ID
                     </button>
                     {txnMessage ? (
                       <div className="notice notice-info">{txnMessage}</div>
@@ -430,14 +428,13 @@ export default function HomePage() {
                   </>
                 ) : (
                   <p className="muted">
-                    Cash on Delivery chuna hai — samaan milne par{" "}
-                    {rupees(placed.total)} cash dena hai. Dukaan order confirm
-                    karne ke liye call kar sakti hai.
+                    You chose Cash on Delivery — please pay{" "}
+                    {rupees(placed.total)} in cash when your order arrives. The shop may call you to confirm the order.
                   </p>
                 )}
 
                 <p style={{ marginTop: 18 }}>
-                  <a href="/track">Order ki sthiti check karo →</a>
+                  <a href="/track">Check your order status →</a>
                 </p>
                 <button
                   className="btn btn-light btn-block"
@@ -449,15 +446,15 @@ export default function HomePage() {
                     setTxnMessage("");
                   }}
                 >
-                  Shopping Jaari Rakho
+                  Continue Shopping
                 </button>
               </div>
             ) : step === "cart" ? (
               <>
-                <h2>🛒 Aapka Cart</h2>
+                <h2>🛒 Your Cart</h2>
                 {cart.length === 0 ? (
                   <p className="muted">
-                    Cart khaali hai. Collection se pasand ka product chuno.
+                    Your cart is empty. Choose a product from the collection.
                   </p>
                 ) : (
                   <>
@@ -482,36 +479,36 @@ export default function HomePage() {
                       </div>
                     ))}
                     <div className="summary-row">
-                      <span>Samaan ka kul</span>
+                      <span>Items total</span>
                       <span>{rupees(subtotal)}</span>
                     </div>
                     <p className="muted">
-                      Delivery charge checkout par dikhega
+                      Delivery charge will be shown at checkout
                       {settings
-                        ? ` — ${rupees(Number(settings.free_delivery_above))} ya usse zyada par delivery free!`
+                        ? ` — free delivery on orders of ${rupees(Number(settings.free_delivery_above))} or more!`
                         : "."}
                     </p>
                     <button
                       className="btn btn-primary btn-block"
                       onClick={() => setStep("checkout")}
                     >
-                      Order Karne Aage Badho →
+                      Proceed to Order →
                     </button>
                   </>
                 )}
               </>
             ) : (
               <>
-                <h2>Order ki Jaankari</h2>
-                <p className="muted">Naam aur mobile sahi likho, dukaan isi par sampark karegi.</p>
+                <h2>Order Details</h2>
+                <p className="muted">Please enter your correct name and mobile number — the shop will contact you on it.</p>
 
                 <div className="field">
-                  <label htmlFor="name">Poora Naam *</label>
+                  <label htmlFor="name">Full Name *</label>
                   <input
                     id="name"
                     value={form.customerName}
                     onChange={(e) => setForm({ ...form, customerName: e.target.value })}
-                    placeholder="Apna naam"
+                    placeholder="Your name"
                   />
                 </div>
                 <div className="field">
@@ -528,7 +525,7 @@ export default function HomePage() {
                   />
                 </div>
 
-                <label>Samaan kaise milega?</label>
+                <label>How would you like to receive your order?</label>
                 <div className="radio-row">
                   <label className="radio-card">
                     <input
@@ -538,11 +535,11 @@ export default function HomePage() {
                       onChange={() => setForm({ ...form, deliveryType: "delivery" })}
                     />
                     <span>
-                      🚚 Ghar par Delivery (Courier)
+                      🚚 Home Delivery (Courier)
                       <small>
                         {settings
-                          ? `Delivery charge ${rupees(Number(settings.delivery_charge))}, ${rupees(Number(settings.free_delivery_above))}+ par free.`
-                          : "Delivery charge order par lagega."}
+                          ? `Delivery charge ${rupees(Number(settings.delivery_charge))}, free on orders of ${rupees(Number(settings.free_delivery_above))}+.`
+                          : "Delivery charge will apply to your order."}
                       </small>
                     </span>
                   </label>
@@ -554,8 +551,8 @@ export default function HomePage() {
                       onChange={() => setForm({ ...form, deliveryType: "pickup" })}
                     />
                     <span>
-                      🏪 Dukaan se Pickup
-                      <small>{SHOP.address} — koi delivery charge nahi.</small>
+                      🏪 Shop Pickup
+                      <small>{SHOP.address} — no delivery charge.</small>
                     </span>
                   </label>
                 </div>
@@ -563,13 +560,13 @@ export default function HomePage() {
                 {form.deliveryType === "delivery" ? (
                   <>
                     <div className="field">
-                      <label htmlFor="address">Poora Address *</label>
+                      <label htmlFor="address">Full Address *</label>
                       <textarea
                         id="address"
                         rows={3}
                         value={form.address}
                         onChange={(e) => setForm({ ...form, address: e.target.value })}
-                        placeholder="Ghar/mohalla, gaon/shahar, landmark"
+                        placeholder="House/locality, village/city, landmark"
                       />
                     </div>
                     <div className="field">
@@ -588,7 +585,7 @@ export default function HomePage() {
                   </>
                 ) : null}
 
-                <label>Payment kaise karoge?</label>
+                <label>How would you like to pay?</label>
                 <div className="radio-row">
                   <label className="radio-card">
                     <input
@@ -599,7 +596,7 @@ export default function HomePage() {
                     />
                     <span>
                       📱 UPI Payment
-                      <small>Order ke baad QR code milega, scan karke pay karo.</small>
+                      <small>You will get a QR code after ordering — scan it to pay.</small>
                     </span>
                   </label>
                   <label className="radio-card">
@@ -611,13 +608,13 @@ export default function HomePage() {
                     />
                     <span>
                       💵 Cash on Delivery
-                      <small>Samaan milne par cash do.</small>
+                      <small>Pay cash when your order arrives.</small>
                     </span>
                   </label>
                 </div>
 
                 <div className="summary-row">
-                  <span>Samaan ka kul</span>
+                  <span>Items total</span>
                   <span>{rupees(subtotal)}</span>
                 </div>
                 <div className="summary-row">
@@ -625,7 +622,7 @@ export default function HomePage() {
                   <span>{deliveryCharge === 0 ? "FREE" : rupees(deliveryCharge)}</span>
                 </div>
                 <div className="summary-row total">
-                  <span>Kul dena hai</span>
+                  <span>Total payable</span>
                   <span>{rupees(subtotal + deliveryCharge)}</span>
                 </div>
 
@@ -638,14 +635,14 @@ export default function HomePage() {
                   disabled={placing || cart.length === 0}
                   onClick={placeOrder}
                 >
-                  {placing ? "Order ho raha hai…" : "✅ Order Pakka Karo"}
+                  {placing ? "Placing order…" : "✅ Place Order"}
                 </button>
                 <button
                   className="btn btn-light btn-block"
                   style={{ marginTop: 10 }}
                   onClick={() => setStep("cart")}
                 >
-                  ← Cart par Wapas
+                  ← Back to Cart
                 </button>
               </>
             )}

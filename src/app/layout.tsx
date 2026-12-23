@@ -6,7 +6,7 @@ import { SHOP } from "@/lib/shop";
 export const metadata: Metadata = {
   title: `${SHOP.name} — ${SHOP.tagline} | Saree, Lehenga, Burkha, Azamgarh`,
   description:
-    "Adarsh Saree Ghar, Atraith Bazar, Azamgarh — ladies ke liye saree, wedding saree, lehenga, burkha aur ladies wear. Fixed Rate, Sabse Kam Daam. Ghar baithe order karo, UPI ya Cash on Delivery.",
+    "Adarsh Saree Ghar, Atraith Bazar, Azamgarh — sarees, wedding sarees, lehengas, burkhas and ladies wear for women. Fixed Rate, Lowest Price. Order from home with UPI or Cash on Delivery.",
   keywords: [
     "Adarsh Saree Ghar",
     "saree shop Azamgarh",
@@ -19,9 +19,9 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${SHOP.name} — ${SHOP.tagline}`,
     description:
-      "Saree, wedding saree, lehenga, burkha aur ladies wear — fixed rate, sabse kam daam. Atraith Bazar, Azamgarh 276142.",
+      "Sarees, wedding sarees, lehengas, burkhas and ladies wear — fixed rate, lowest price. Atraith Bazar, Azamgarh 276142.",
     type: "website",
-    locale: "hi_IN",
+    locale: "en_IN",
     siteName: SHOP.name,
   },
 };
@@ -32,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="hi">
+    <html lang="en">
       <body>
         <header className="site-header">
           <Link href="/" className="brand">
@@ -43,9 +43,9 @@ export default function RootLayout({
             </span>
           </Link>
           <nav className="site-nav">
-            <Link href="/">Dukaan</Link>
-            <Link href="/track">Order Check Karo</Link>
-            <a href={`tel:+91${SHOP.mobile}`}>Call Karo</a>
+            <Link href="/">Shop</Link>
+            <Link href="/track">Track Order</Link>
+            <a href={`tel:+91${SHOP.mobile}`}>Call Us</a>
           </nav>
         </header>
 
@@ -67,12 +67,12 @@ export default function RootLayout({
             <a
               className="btn btn-whatsapp"
               href={`https://wa.me/91${SHOP.mobile}?text=${encodeURIComponent(
-                "Namaste, mujhe Adarsh Saree Ghar ke products ke baare me jaanna hai."
+                "Hello, I would like to know about products at Adarsh Saree Ghar."
               )}`}
               target="_blank"
               rel="noreferrer"
             >
-              WhatsApp Karo
+              WhatsApp Us
             </a>
             <a
               className="btn btn-light"
@@ -80,12 +80,11 @@ export default function RootLayout({
               target="_blank"
               rel="noreferrer"
             >
-              📍 Dukaan ka Rasta
+              📍 Get Directions
             </a>
           </div>
           <p className="footer-note">
-            Fixed Rate, Sabse Kam Daam — humara maksad munafa nahi, aapka
-            bharosa hai. Ek baar aao, baar-baar aao. 🙏
+            Fixed Rate, Lowest Price — our goal is your trust, not profit. Visit once, and you will keep coming back. 🙏
           </p>
         </footer>
 
@@ -94,7 +93,7 @@ export default function RootLayout({
           href={`https://wa.me/91${SHOP.mobile}`}
           target="_blank"
           rel="noreferrer"
-          aria-label="WhatsApp par baat karo"
+          aria-label="Chat on WhatsApp"
         >
           WhatsApp
         </a>

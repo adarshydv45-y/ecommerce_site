@@ -22,12 +22,12 @@ export default function TrackPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Order nahi mila.");
+        setError(data.error || "Order not found.");
         return;
       }
       setOrder(data.order);
     } catch {
-      setError("Internet connection check karke dobara try karo.");
+      setError("Please check your internet connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -36,10 +36,9 @@ export default function TrackPage() {
   return (
     <div className="wrap">
       <div className="card">
-        <h1>📦 Order Check Karo</h1>
+        <h1>📦 Track Your Order</h1>
         <p className="muted">
-          Order karte time mila hua order code (jaise ASG-AB12CD) aur wahi
-          mobile number likho jo order me diya tha.
+          Enter the order code you received (e.g. ASG-AB12CD) and the same mobile number used for the order.
         </p>
 
         <div className="field">
@@ -67,7 +66,7 @@ export default function TrackPage() {
           disabled={loading}
           onClick={check}
         >
-          {loading ? "Check ho raha hai…" : "Order ki Sthiti Dekho"}
+          {loading ? "Checking…" : "Check Order Status"}
         </button>
 
         {error ? <div className="notice notice-error">{error}</div> : null}
@@ -79,22 +78,22 @@ export default function TrackPage() {
               <span className="status-pill">{order.status}</span>
             </h2>
             <p className="muted">
-              Naam: {order.customer_name}
+              Name: {order.customer_name}
               <br />
-              Tarika:{" "}
+              Method:{" "}
               {order.delivery_type === "delivery"
-                ? "Ghar par delivery"
-                : "Dukaan se pickup"}
+                ? "Home delivery"
+                : "Shop pickup"}
               <br />
               Payment:{" "}
               {order.payment_method === "upi"
                 ? order.payment_verified
-                  ? "UPI — payment mil gaya ✓"
-                  : "UPI — dukaan payment check kar rahi hai"
+                  ? "UPI — payment received ✓"
+                  : "UPI — the shop is verifying your payment"
                 : "Cash on Delivery"}
               <br />
-              Order ki tareekh:{" "}
-              {new Date(order.created_at).toLocaleString("hi-IN")}
+              Order date:{" "}
+              {new Date(order.created_at).toLocaleString("en-IN")}
             </p>
 
             {(order.order_items ?? []).map((item, i) => (
@@ -114,7 +113,7 @@ export default function TrackPage() {
               </span>
             </div>
             <div className="summary-row total">
-              <span>Kul</span>
+              <span>Total</span>
               <span>{rupees(Number(order.total))}</span>
             </div>
 
@@ -124,19 +123,18 @@ export default function TrackPage() {
                 <br />
                 Tracking ID: <strong>{order.tracking_id || "—"}</strong>
                 <br />
-                Courier company ki website/app par ye ID daalkar parcel
-                track karo.
+                Use this ID on the courier company's website or app to track your parcel.
               </div>
             ) : order.delivery_type === "delivery" ? (
               <p className="muted">
-                Courier ki jaankari parcel bhejte hi yahan dikhegi.
+                Courier details will appear here once your parcel is shipped.
               </p>
             ) : null}
           </div>
         ) : null}
 
         <p className="muted" style={{ marginTop: 20 }}>
-          Kuch dikkat ho to dukaan par call/WhatsApp karo:{" "}
+          If you need any help, call or WhatsApp the shop:{" "}
           <a href={`tel:+91${SHOP.mobile}`}>{SHOP.mobile}</a>
         </p>
       </div>

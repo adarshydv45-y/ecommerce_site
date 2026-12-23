@@ -59,7 +59,7 @@ create table if not exists public.settings (
   delivery_charge numeric(12,2) not null default 60,
   free_delivery_above numeric(12,2) not null default 999,
   announcement text not null default
-    'Fixed Rate, Sabse Kam Daam — har product par ek hi daam, koi bargaining nahi!'
+    'Fixed Rate, Lowest Price — one price for every product, no bargaining!'
 );
 
 insert into public.settings (id) values (1)
